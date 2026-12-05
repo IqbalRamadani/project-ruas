@@ -15,6 +15,7 @@
   --link: #a93b08;
   --brand: #304c64; /* use with --on-brand */
   --on-brand: #ffffff;
+  --danger: #9b1c1c;
   color-scheme: light;
 }
 
@@ -31,6 +32,7 @@
     --link: #ff9a6b;
     --brand: #8fa9c0;
     --on-brand: #1f2326;
+    --danger: #ff8a80;
     color-scheme: dark;
   }
 }
@@ -47,6 +49,7 @@
   --color-link: var(--link);
   --color-brand: var(--brand);
   --color-on-brand: var(--on-brand);
+  --color-danger: var(--danger);
 }
 
 /* Each font falls back to the other, so Arabic exam text inside an

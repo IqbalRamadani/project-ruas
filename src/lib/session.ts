@@ -1,6 +1,8 @@
 import { cache } from "react";
 import { headers } from "next/headers";
+import { notFound, redirect } from "next/navigation";
 import { auth } from "./auth";
+import { isAdmin } from "./roles";
 
 export class AuthzError extends Error {
   constructor(public status: 401 | 403) {
@@ -8,22 +10,36 @@ export class AuthzError extends Error {
   }
 }
 
-/** Current user or null. Use in pages that redirect instead of throwing. */
+/** Current user or null. */
 export const getViewer = cache(async () => {
   const session = await auth.api.getSession({ headers: await headers() });
   return session?.user ?? null;
 });
 
-/** Any registered, non-banned user. Call at the top of every protected action. */
+/** Server actions and route handlers: any signed-in, non-banned user. */
 export async function requireUser() {
   const user = await getViewer();
   if (!user || user.banned) throw new AuthzError(401);
   return user;
 }
 
-/** Admin only. Roles can be a comma-separated list. */
+/** Server actions and route handlers: admin only. */
 export async function requireAdmin() {
   const user = await requireUser();
-  if (!user.role?.split(",").includes("admin")) throw new AuthzError(403);
+  if (!isAdmin(user)) throw new AuthzError(403);
+  return user;
+}
+
+/** Pages: redirect guests to login. */
+export async function pageUser(locale: string) {
+  const user = await getViewer();
+  if (!user || user.banned) redirect(`/${locale}/login`);
+  return user;
+}
+
+/** Pages: 404 for non-admins so the admin area is not advertised. */
+export async function pageAdmin(locale: string) {
+  const user = await pageUser(locale);
+  if (!isAdmin(user)) notFound();
   return user;
 }
