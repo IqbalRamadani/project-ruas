@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Exam Repository — Phase 1 skeleton
 
-## Getting Started
+Schema, auth config, locale routing (`/id` default, `/ar` RTL), fonts and
+colour tokens. No feature pages yet. **Not yet installed or compiled** — the
+files were written without network access, so run the checks at the bottom.
 
-First, run the development server:
+## Setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npx create-next-app@latest exam-repository --ts --tailwind --eslint --app --src-dir --import-alias "@/*"
+cd exam-repository
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. Copy this folder over the new project. Overwrite `src/app/globals.css`, and
+   **delete** the generated `src/app/layout.tsx` and `src/app/page.tsx`
+   (`src/app/[locale]/` replaces them).
+2. Install with exact versions and commit the lockfile:
+   ```bash
+   npm i --save-exact better-auth drizzle-orm postgres
+   npm i -D --save-exact drizzle-kit
+   ```
+3. `cp .env.example .env.local` and fill it in (also put `DATABASE_URL` in `.env`
+   if the Better Auth CLI cannot see `.env.local`).
+4. Generate the Better Auth tables (never hand-write them). Create an empty
+   `src/db/auth-schema.ts` first if the CLI cannot load `auth.ts` without it:
+   ```bash
+   npx auth@latest generate --help      # confirm the output flag
+   npx auth@latest generate             # output must be src/db/auth-schema.ts
+   ```
+5. Migrate with version-controlled migrations (not `push`):
+   ```bash
+   npx drizzle-kit generate
+   npx drizzle-kit migrate
+   ```
+6. Run `sql/enable-rls.sql` in the Supabase SQL editor (re-run after adding
+   tables), then check Supabase's security advisor.
+7. Register an account, then promote the first admin:
+   ```bash
+   npx auth@latest create-admin --help
+   ```
+8. `npm run dev` and open `/` (redirects to `/id`), then `/ar`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Decisions baked in
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- No email verification and no email provider; any registered user is a user.
+- One `exams` table holds the whole lifecycle; only `APPROVED` is public.
+- Better Auth ids are `text`; app tables use `uuid`.
+- Rate limits live in Postgres (`rateLimit` table). They apply to client
+  requests, so sign-in/sign-up must be called from the client.
+- Admin: `requireUser()` / `requireAdmin()` in `src/lib/session.ts`; call one at
+  the top of every server action and route handler.
 
-## Learn More
+## Check after installing
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `npx tsc --noEmit` and `npm run lint` pass.
+- `src/db/auth-schema.ts` exports `user` (schema.ts imports it).
+- `/ar` shows RTL layout and Noto Naskh Arabic; `/id` shows Inter.
+- Dark mode (OS setting) switches the tokens.
+- Registering twice quickly past the limit returns HTTP 429.
