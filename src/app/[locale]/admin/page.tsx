@@ -3,6 +3,8 @@ import { getDictionary, resolveLocale } from "@/lib/i18n";
 import { pageAdmin } from "@/lib/session";
 
 export const metadata: Metadata = { robots: { index: false } };
+// Depends on who is signed in, so there is no static shell to prerender.
+export const instant = false;
 
 // Placeholder: proves the admin guard works. Real admin UI comes with Phase 5.
 export default async function AdminPage({ params }: { params: Promise<{ locale: string }> }) {

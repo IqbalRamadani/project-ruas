@@ -6,6 +6,8 @@ import { getDictionary, resolveLocale } from "@/lib/i18n";
 import { getViewer } from "@/lib/session";
 
 export const metadata: Metadata = { robots: { index: false } };
+// Depends on who is signed in, so there is no static shell to prerender.
+export const instant = false;
 
 export default async function RegisterPage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = await resolveLocale(params);
