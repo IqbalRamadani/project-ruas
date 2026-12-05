@@ -78,8 +78,8 @@ export const exams = pgTable(
     reviewedBy: text().references(() => user.id, { onDelete: "set null" }),
     reviewNote: text(),
     reviewedAt: ts("reviewed_at"),
-    filePath: text().notNull(), // private Supabase Storage object path
-    fileSha256: text().notNull(),
+    filePath: text(),
+    fileSha256: text(),
     createdAt: ts("created_at").notNull().defaultNow(),
     updatedAt: ts("updated_at")
       .notNull()

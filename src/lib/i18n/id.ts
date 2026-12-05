@@ -33,7 +33,37 @@ export const id = {
     },
   },
   dashboard: { title: "Dasbor", signedInAs: "Masuk sebagai" },
-  admin: { title: "Admin" },
+  admin: { title: "Admin", newExam: "Tambah soal ujian" },
+  adminExam: {
+    title: "Tambah soal ujian",
+    program: "Program studi",
+    course: "Mata kuliah (semester — nama)",
+    lecturer: "Dosen",
+    year: "Tahun akademik",
+    language: "Bahasa soal",
+    languages: { ar: "Arab", id: "Indonesia", en: "Inggris" },
+    choose: "Pilih…",
+    questions: "Soal",
+    pasteLabel: "Tempel semua soal (opsional)",
+    pasteHelp: "Soal dipisah otomatis berdasarkan nomor (1., 2), ١. dst.). Periksa hasilnya sebelum menyimpan.",
+    split: "Pisahkan soal",
+    add: "Tambah soal",
+    remove: "Hapus soal",
+    save: "Simpan dan terbitkan",
+    saveAnyway: "Simpan tetap",
+    saving: "Menyimpan…",
+    saved: "Soal ujian tersimpan dan sudah terbit.",
+    errors: {
+      forbidden: "Anda tidak memiliki izin.",
+      generic: "Gagal menyimpan. Coba lagi.",
+      invalidSelection: "Lengkapi mata kuliah, dosen, tahun akademik, dan bahasa.",
+      noQuestions: "Isi minimal satu soal.",
+      tooManyQuestions: "Maksimal 15 soal.",
+      questionTooLong: "Satu soal terlalu panjang (maksimal 4000 karakter).",
+      duplicate:
+        "Soal untuk mata kuliah, dosen, dan tahun ini sudah ada. Pilih Simpan tetap jika ini ujian yang berbeda.",
+    },
+  },
 };
 
 export type Dictionary = typeof id;
